@@ -1,0 +1,6 @@
+STORAGE_ENDPOINT=http://localhost:9090
+STORAGE_REGION=us-east-1
+STORAGE_BUCKET=quest-images
+STORAGE_PUBLIC_URL=http://localhost:9090/quest-images
+STORAGE_ACCESS_KEY_ID=local
+STORAGE_SECRET_ACCESS_KEY=local

@@ -1,0 +1,29 @@
+{
+  "name": "@quest/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787 --test-scheduled",
+    "deploy": "wrangler deploy",
+    "cf-typegen": "wrangler types",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "node --experimental-transform-types --no-warnings scripts/seed.ts",
+    "db:promote": "node --experimental-transform-types --no-warnings scripts/promote.ts"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "0.7.6",
+    "@quest/shared": "workspace:*",
+    "aws4fetch": "1.0.20",
+    "drizzle-orm": "0.44.7",
+    "hono": "4.13.27",
+    "postgres": "3.4.11",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "drizzle-kit": "0.31.11",
+    "wrangler": "4.176.0"
+  }
+}

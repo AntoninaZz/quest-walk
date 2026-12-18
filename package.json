@@ -1,0 +1,44 @@
+{
+  "name": "quest-walk",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @quest/api --filter @quest/web dev",
+    "build": "pnpm --filter @quest/web build",
+    "deploy": "pnpm build && pnpm --filter @quest/api deploy",
+    "db:generate": "pnpm --filter @quest/api db:generate",
+    "db:migrate": "pnpm --filter @quest/api db:migrate",
+    "db:seed": "pnpm --filter @quest/api db:seed",
+    "db:promote": "pnpm --filter @quest/api db:promote",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.10.1",
+    "@vue/eslint-config-prettier": "10.2.0",
+    "@vue/eslint-config-typescript": "14.9.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-vue": "10.13.0",
+    "husky": "9.1.7",
+    "jiti": "2.7.0",
+    "lint-staged": "16.4.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  },
+  "lint-staged": {
+    "*.{ts,vue}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,css,md,yml}": "prettier --write"
+  }
+}
