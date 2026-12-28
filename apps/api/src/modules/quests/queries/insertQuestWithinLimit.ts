@@ -7,8 +7,7 @@ interface NewQuest {
   title: string
 }
 
-// Returns null when the author already has `maxQuests` quests. The advisory lock serializes one author's
-// concurrent creates, so parallel requests can't all pass the count check.
+// Null at `maxQuests`; the advisory lock stops parallel creates from all passing the count check.
 export default async function insertQuestWithinLimit(
   tx: Tx,
   quest: NewQuest,

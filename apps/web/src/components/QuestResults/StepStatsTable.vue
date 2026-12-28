@@ -12,7 +12,7 @@ function difficulty(step: StepStatsDto): number {
 }
 
 const hardestStepId = computed(() => {
-  const ranked = props.stats.steps.filter(step => step.reached > 0).toSorted((a, b) => difficulty(b) - difficulty(a))
+  const ranked = props.stats.steps.filter(step => step.reached > 0).sort((a, b) => difficulty(b) - difficulty(a))
   const [hardest] = ranked
   return hardest && difficulty(hardest) > 0 ? hardest.stepId : null
 })

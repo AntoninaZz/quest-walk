@@ -9,8 +9,7 @@ async function waitForImages(root: HTMLElement): Promise<void> {
   )
 }
 
-// Rasterizes each `[data-pdf-block]` of `root` and stacks the blocks on A4 pages, then downloads the file.
-// The libraries are loaded on demand, so they never weigh on the regular bundle.
+// Rasterizes each `[data-pdf-block]` onto A4 pages; the libraries load on demand, outside the main bundle.
 export default async function exportPdf(root: HTMLElement, fileName: string): Promise<void> {
   const [{ jsPDF }, { default: html2canvas }] = await Promise.all([import('jspdf'), import('html2canvas-pro')])
   await waitForImages(root)

@@ -1,9 +1,7 @@
 import { QuestColor } from '@quest/shared'
 import { DARK_MODE_CLASS } from '@/constants'
 
-// PrimeVue resolves every design token on :root, so changing the primary palette there recolors the whole app.
-// Instead, each `[data-quest-accent]` element re-declares the primary palette and every token derived from it,
-// which makes only that subtree (a quest page) use the quest's color.
+// Re-declares the primary tokens on `[data-quest-accent]`, so only that subtree takes the quest color.
 
 type Declarations = Map<string, string>
 
@@ -24,18 +22,19 @@ function collectTokens(): { root: Declarations; dark: Declarations } {
   const root: Declarations = new Map()
   const dark: Declarations = new Map()
 
+  function collect(rule: CSSStyleRule): void {
+    const target = declarationsFor(rule.selectorText, root, dark)
+    if (!target) return
+    for (const name of rule.style) {
+      if (name.startsWith('--p-')) target.set(name, rule.style.getPropertyValue(name).trim())
+    }
+  }
+
   function visit(rules: CSSRuleList): void {
     for (const rule of rules) {
-      if (rule instanceof CSSGroupingRule) {
-        visit(rule.cssRules)
-        continue
-      }
-      if (!(rule instanceof CSSStyleRule)) continue
-      const target = declarationsFor(rule.selectorText, root, dark)
-      if (!target) continue
-      for (const name of rule.style) {
-        if (name.startsWith('--p-')) target.set(name, rule.style.getPropertyValue(name).trim())
-      }
+      // Style rules first: in Firefox they are also CSSGroupingRule.
+      if (rule instanceof CSSStyleRule) collect(rule)
+      else if (rule instanceof CSSGroupingRule) visit(rule.cssRules)
     }
   }
 

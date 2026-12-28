@@ -3,18 +3,21 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { LIMITS, stepSchema, StepType, type StepDto } from '@quest/shared'
 import { useSaveStep } from '@/api/quests'
+import DecimalInput from '@/components/common/DecimalInput.vue'
 import FieldError from '@/components/common/FieldError.vue'
 import useErrorToast from '@/composables/useErrorToast'
 import type { FieldState } from '@/types/components/FieldError'
 import type { QuestProps, StepFormValues } from '@/types/components/QuestEditor'
 import { formValuesToStepInput, stepToFormValues } from '@/utils/stepForm'
 
-// The step form edits a nested hints array, which PrimeVue Forms doesn't model well,
-// so it keeps plain reactive state and validates the whole payload with the shared schema on submit.
+// Plain state instead of PrimeVue Forms (nested hints); validated by the shared schema on submit.
 const props = defineProps<QuestProps>()
 const { t } = useI18n()
 const { showError, showSuccess } = useErrorToast()
 const { mutate: saveStep, isPending } = useSaveStep(computed(() => props.quest.id))
+
+// Otherwise phones show "Next" instead of Enter.
+const ANSWER_INPUT_PROPS = { enterkeyhint: 'enter' }
 
 const isVisible = ref(false)
 const editingStep = ref<StepDto | null>(null)
@@ -36,6 +39,15 @@ function errorState(path: string): FieldState | undefined {
   return message ? { invalid: true, error: { message } } : undefined
 }
 
+// PrimeVue checks `event.code`, often empty on Android; leftover text is also committed on blur.
+function commitPendingAnswer(event: Event): void {
+  const input = event.target as HTMLInputElement
+  const answer = input.value.trim()
+  if (!answer) return
+  if (!values.value.answers.includes(answer)) values.value.answers.push(answer)
+  input.value = ''
+}
+
 function addHint(): void {
   const previous = values.value.hints.at(-1)?.unlockAfterMin ?? 0
   values.value.hints.push({ text: '', unlockAfterMin: previous + 5 })
@@ -55,7 +67,7 @@ function submit(): void {
   const result = stepSchema.safeParse(formValuesToStepInput(values.value))
   if (!result.success) {
     errors.value = Object.fromEntries(
-      result.error.issues.toReversed().map(issue => [issue.path.join('.'), issue.message])
+      [...result.error.issues].reverse().map(issue => [issue.path.join('.'), issue.message])
     )
     return
   }
@@ -115,8 +127,11 @@ defineExpose({ open })
           input-id="answers"
           multiple
           :typeahead="false"
+          :input-props="ANSWER_INPUT_PROPS"
           :invalid="!!errors.answers"
           fluid
+          @keydown.enter.prevent="commitPendingAnswer"
+          @blur="commitPendingAnswer"
         />
         <small class="text-surface-500">{{ $t('step.answersHint') }}</small>
         <FieldError :state="errorState('answers')" />
@@ -132,14 +147,11 @@ defineExpose({ open })
       <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div class="flex flex-col gap-1">
           <label for="time-limit">{{ $t('step.timeLimit') }}</label>
-          <InputNumber
+          <DecimalInput
+            id="time-limit"
             v-model="values.timeLimitMin"
-            input-id="time-limit"
-            :min="0.2"
-            :max="1440"
-            :max-fraction-digits="1"
             :placeholder="$t('common.unlimited')"
-            fluid
+            :invalid="!!errors.timeLimitSec"
           />
         </div>
         <div class="flex flex-col gap-1">
@@ -181,17 +193,18 @@ defineExpose({ open })
             />
             <FieldError :state="errorState(`hints.${index}.text`)" />
           </div>
-          <InputNumber
-            v-model="hint.unlockAfterMin"
-            v-tooltip.top="$t('step.hintAfter')"
-            :aria-label="$t('step.hintAfter')"
-            :min="0"
-            :max="1440"
-            :max-fraction-digits="1"
-            :suffix="` ${$t('common.minutes')}`"
-            class="w-28"
-            fluid
-          />
+          <div class="flex w-28 shrink-0 flex-col gap-1">
+            <InputGroup>
+              <DecimalInput
+                v-model="hint.unlockAfterMin"
+                v-tooltip.top="$t('step.hintAfter')"
+                :aria-label="$t('step.hintAfter')"
+                :invalid="!!errors[`hints.${index}.unlockAfterSec`]"
+              />
+              <InputGroupAddon>{{ $t('common.minutes') }}</InputGroupAddon>
+            </InputGroup>
+            <FieldError :state="errorState(`hints.${index}.unlockAfterSec`)" />
+          </div>
           <Button
             :aria-label="$t('common.remove')"
             icon="pi pi-times"
