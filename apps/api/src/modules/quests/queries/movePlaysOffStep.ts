@@ -3,8 +3,7 @@ import { PlayStatus } from '@quest/shared'
 import type { Tx } from '../../../db/client.ts'
 import { plays } from '../../../db/schema.ts'
 
-// Players standing on a step that is about to be deleted continue with the next one, on a fresh timer.
-// With no next step `current_step_id` becomes NULL, and the play finishes on its next read.
+// Moves players to the next step on a fresh timer; with none, the play finishes on its next read.
 export default async function movePlaysOffStep(tx: Tx, questId: string, stepId: string): Promise<void> {
   await tx
     .update(plays)

@@ -1,7 +1,6 @@
 const encoder = new TextEncoder()
 
-// Keeps a login within the Workers free plan's 10 ms CPU budget (100k took ~13 ms).
-// Each hash stores its own count, so older hashes still verify after this changes.
+// Fits the free plan's 10 ms CPU limit; each hash stores its own count, so old hashes still verify.
 const PBKDF2_ITERATIONS = 50_000
 const PBKDF2_PREFIX = 'pbkdf2-sha256'
 

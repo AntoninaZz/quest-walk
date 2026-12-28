@@ -3,7 +3,7 @@
 Create walking and riddle quests, share a link, and see who solves them fastest.
 No app and no maps: players open the link on a phone, pick a nickname and type answers.
 
-**Live demo:** _add your `https://quest-walk.<subdomain>.workers.dev` link here_
+**Live demo:** https://quest-walk.zdanton02.workers.dev (sign up to create a quest; players need no account)
 
 ## Features
 

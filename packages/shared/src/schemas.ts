@@ -3,6 +3,9 @@ import { normalizeAnswer } from './answer.ts'
 import { LIMITS, QuestColor, StepType } from './constants.ts'
 import { isPasswordSimilarToEmail, PASSWORD_RULES } from './password.ts'
 
+// The CSP and Workers forbid eval; must run before any schema is built.
+z.config({ jitless: true })
+
 // Custom messages are i18n keys; the client translates them, other zod messages are localized by `z.config`.
 const requiredText = (max: number) => z.string().trim().min(1, 'validation.required').max(max)
 // Mobile autofill often appends a space; addresses are compared case-insensitively.

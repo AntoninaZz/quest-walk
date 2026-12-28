@@ -18,8 +18,7 @@ function insertPlayRow(play: NewPlay, isRanked: SQL): SQL {
   `
 }
 
-// Only a device's first play counts for the leaderboard: on a replay the answers are already known.
-// When two first starts race, `plays_ranked_player_idx` keeps one ranked and the other retries unranked.
+// Only a device's first play is ranked; on a race `plays_ranked_player_idx` makes the loser retry unranked.
 export default async function insertPlay(db: Db, play: NewPlay): Promise<{ id: string }> {
   const isFirstPlay = sql`NOT ${play.isAuthor} AND NOT EXISTS (
     SELECT 1 FROM plays WHERE quest_id = ${play.questId} AND player_id = ${play.playerId}
